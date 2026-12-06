@@ -241,6 +241,25 @@ whatsapp-ai-agent-n8n/
 
 ---
 
+## 📸 Project Screenshots
+
+### Main WhatsApp AI Agent Workflow
+
+![Main Workflow](screenshots/main-workflow.png)
+
+### Document Generation Sub-workflow
+
+![Document Workflow](screenshots/document-workflow.png)
+
+### WhatsApp AI Agent in Action
+
+![WhatsApp Demo](screenshots/whatsapp-demo1.png)
+![WhatsApp Demo](screenshots/whatsapp-demo2.png)
+
+### Execution History
+
+![Execution History](screenshots/execution-history.png)
+
 ## 🔧 Installation and Setup
 
 ### Prerequisites
