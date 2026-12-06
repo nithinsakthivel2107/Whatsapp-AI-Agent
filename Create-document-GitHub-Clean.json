@@ -1,0 +1,124 @@
+{
+  "name": "Create_document",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "filename"
+            },
+            {
+              "name": "html_content"
+            },
+            {
+              "name": "recipient_phone"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        -16
+      ],
+      "id": "54f2eba1-60c5-419f-a4df-7cffe98e23b6",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "plain_text",
+        "options": {
+          "fileName": "={{ $json.filename }}.txt"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "cb2b73eb-061e-4659-a73d-90782ea71733",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "YOUR_WHATSAPP_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "={{ $('When Executed by Another Workflow').item.json.recipient_phone }}",
+        "messageType": "document",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "b21a7e96-e970-44d8-afa3-cc3b00f43054",
+      "name": "Send message"
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  let raw =\n    item.json.html_content ??\n    item.json.study_content ??\n    item.json.text ??\n    '';\n\n  let clean = String(raw)\n    // Remove full <style> and <script> blocks including their inner text\n    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, '')\n    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, '')\n    // Turn literal \\n into real newlines\n    .replace(/\\\\n/g, '\\n')\n    // Convert common HTML block/line tags into line breaks\n    .replace(/<\\/(h[1-6]|p|div|li|tr|pre|blockquote)>/gi, '\\n')\n    .replace(/<br\\s*\\/?>/gi, '\\n')\n    .replace(/<li[^>]*>/gi, '\\n- ')\n    // Strip all remaining HTML tags\n    .replace(/<[^>]+>/g, '')\n    // Decode common HTML entities\n    .replace(/&amp;/g, '&')\n    .replace(/&lt;/g, '<')\n    .replace(/&gt;/g, '>')\n    .replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, \"'\")\n    .replace(/&nbsp;/g, ' ')\n    // Collapse 3+ blank lines into 2\n    .replace(/\\n{3,}/g, '\\n\\n')\n    .trim();\n\n  item.json.plain_text = clean;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        16,
+        0
+      ],
+      "id": "6d7e32c5-1bf6-47af-9a8d-9a7ea8a6599f",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}
